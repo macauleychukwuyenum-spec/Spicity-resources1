@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spicity Resources Sales & Inventory</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <span class="brand-mark large">SR</span>
+      <p class="eyebrow">Spicity Resources Access</p>
+      <h1>Login to continue</h1>
+      <p>Select your role and enter your password to open the sales and inventory system.</p>
+      <div class="login-options">
+        <button class="login-role" type="button" data-role="Admin">
+          <strong>Admin</strong>
+          <span>Full product and system control</span>
+        </button>
+        <button class="login-role" type="button" data-role="Manager">
+          <strong>Manager</strong>
+          <span>Manage products, stock, and sales</span>
+        </button>
+        <button class="login-role" type="button" data-role="Sales Staff">
+          <strong>Sales Staff</strong>
+          <span>Sell drinks and view records</span>
+        </button>
+        <button class="login-role" type="button" data-role="Inventory Staff">
+          <strong>Inventory Staff</strong>
+          <span>View stock, products, and reports</span>
+        </button>
+      </div>
+      <form id="loginForm" class="login-form hidden">
+        <label>Account
+          <select id="loginAccount" required></select>
+        </label>
+        <label>Password
+          <input id="loginPassword" type="password" required placeholder="Enter password">
+        </label>
+        <p id="loginMessage" class="form-message"></p>
+        <button class="primary-btn" type="submit">Login</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">SR</span>
+        <div>
+          <strong>Spicity Resources</strong>
+          <small>Sales & Inventory</small>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard">Dashboard</button>
+        <button class="nav-item" data-view="products">Products</button>
+        <button class="nav-item" data-view="sales">Sales</button>
+        <button class="nav-item" data-view="inventory">Inventory</button>
+        <button class="nav-item" data-view="reports">Reports</button>
+        <button class="nav-item account-only" data-view="users">Users</button>
+      </nav>
+
+      <div class="role-card">
+        <span>Logged in as</span>
+        <strong id="currentRoleName">Admin</strong>
+        <p id="roleHint">Admin can manage products and categories.</p>
+        <button id="logoutBtn" class="light-btn" type="button">Change Login</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Beverage business control room</p>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <input id="globalSearch" type="search" placeholder="Search drinks, SKU, category">
+          <button id="resetDataBtn" class="ghost-btn" type="button">Reset Demo</button>
+        </div>
+      </header>
+
+      <section id="dashboard" class="view active">
+        <div class="metric-grid">
+          <article class="metric">
+            <span>Total Stock</span>
+            <strong id="metricStock">0</strong>
+          </article>
+          <article class="metric">
+            <span>Today Sales</span>
+            <strong id="metricSales">NGN 0</strong>
+          </article>
+          <article class="metric warning">
+            <span>Low Stock</span>
+            <strong id="metricLowStock">0</strong>
+          </article>
+          <article class="metric">
+            <span>Products</span>
+            <strong id="metricProducts">0</strong>
+          </article>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel">
+            <div class="panel-header">
+              <h2>Low Stock Watch</h2>
+              <span class="pill">Reorder soon</span>
+            </div>
+            <div id="lowStockList" class="stack-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h2>Recent Sales</h2>
+              <span class="pill neutral">Latest</span>
+            </div>
+            <div id="recentSalesList" class="stack-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="products" class="view">
+        <div class="toolbar">
+          <div>
+            <h2>Product Management</h2>
+            <p>Everyone can view drink details. Only Admin and Manager can add or remove products.</p>
+          </div>
+          <button id="showProductFormBtn" class="primary-btn admin-only" type="button">Add Product</button>
+        </div>
+
+        <form id="productForm" class="form-panel hidden">
+          <input type="hidden" id="productId">
+          <div class="form-grid">
+            <label>Drink name
+              <input id="productName" required placeholder="e.g. Zobo Classic">
+            </label>
+            <label>SKU
+              <input id="productSku" required placeholder="e.g. DRK-1008">
+            </label>
+            <label>Category
+              <select id="productCategory" required></select>
+            </label>
+            <label>Supplier
+              <input id="productSupplier" required placeholder="e.g. FreshSip Ltd">
+            </label>
+            <label>Cost price
+              <input id="productCost" type="number" min="0" required>
+            </label>
+            <label>Selling price
+              <input id="productPrice" type="number" min="0" required>
+            </label>
+            <label>Quantity
+              <input id="productQty" type="number" min="0" required>
+            </label>
+            <label>Reorder level
+              <input id="productReorder" type="number" min="0" required>
+            </label>
+          </div>
+          <label>Description
+            <textarea id="productDescription" rows="3" placeholder="Bottle size, pack details, or notes"></textarea>
+          </label>
+          <div class="form-actions">
+            <button class="primary-btn" type="submit">Save Product</button>
+            <button id="cancelProductFormBtn" class="ghost-btn" type="button">Cancel</button>
+          </div>
+        </form>
+
+        <div class="category-strip" id="categoryStrip"></div>
+        <div id="productGrid" class="product-grid"></div>
+      </section>
+
+      <section id="sales" class="view">
+        <div class="toolbar">
+          <div>
+            <h2>Sales Counter</h2>
+            <p>Record sales and inventory reduces automatically.</p>
+          </div>
+        </div>
+
+        <div class="sales-layout">
+          <form id="saleForm" class="panel form-panel visible-form">
+            <div class="sale-products" id="saleProductList"></div>
+            <div class="form-grid two sale-customer-grid">
+              <label>Customer
+                <input id="saleCustomer" placeholder="Walk-in customer">
+              </label>
+              <label>Payment
+                <select id="salePayment">
+                  <option>Cash</option>
+                  <option>Bank Transfer</option>
+                  <option>POS/Card</option>
+                  <option>Mobile Payment</option>
+                </select>
+              </label>
+            </div>
+            <div class="sale-total">
+              <span>Cart Total</span>
+              <strong id="cartTotal">NGN 0</strong>
+            </div>
+            <button class="primary-btn" type="submit">Complete Sale</button>
+          </form>
+
+          <section class="panel receipt-panel">
+            <div class="panel-header">
+              <h2>Last Receipt</h2>
+              <span class="pill neutral">Printable view</span>
+            </div>
+            <div id="receiptBox" class="receipt-box">
+              <p>No sale recorded yet.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="inventory" class="view">
+        <div class="toolbar">
+          <div>
+            <h2>Inventory</h2>
+            <p>Track current quantity, value, suppliers, and reorder status.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="inventory-table">
+            <thead>
+              <tr>
+                <th>Drink</th>
+                <th>Category</th>
+                <th>Supplier</th>
+                <th>Qty</th>
+                <th>Reorder</th>
+                <th>Stock Value</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="reports" class="view">
+        <div class="toolbar">
+          <div>
+            <h2>Reports</h2>
+            <p>Simple summaries for sales, profit, and drink performance.</p>
+          </div>
+        </div>
+        <div class="metric-grid report-metrics">
+          <article class="metric">
+            <span>Total Revenue</span>
+            <strong id="reportRevenue">NGN 0</strong>
+          </article>
+          <article class="metric">
+            <span>Estimated Profit</span>
+            <strong id="reportProfit">NGN 0</strong>
+          </article>
+          <article class="metric">
+            <span>Units Sold</span>
+            <strong id="reportUnits">0</strong>
+          </article>
+          <article class="metric">
+            <span>Top Drink</span>
+            <strong id="reportTopDrink">None</strong>
+          </article>
+        </div>
+        <div class="table-wrap">
+          <table class="sales-history-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Drink</th>
+                <th>Qty</th>
+                <th>Payment</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="salesTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="users" class="view">
+        <div class="toolbar">
+          <div>
+            <h2>User Passwords</h2>
+            <p>Admin can manage managers, sales staff, and inventory staff. Manager can manage sales and inventory staff.</p>
+          </div>
+        </div>
+
+        <div class="users-layout">
+          <form id="accountForm" class="panel form-panel visible-form">
+            <div class="form-grid two">
+              <label>Staff name
+                <input id="accountName" required placeholder="e.g. Ada Okafor">
+              </label>
+              <label>Role
+                <select id="accountRole" required></select>
+              </label>
+              <label>Password
+                <input id="accountPassword" type="password" required placeholder="Create password">
+              </label>
+            </div>
+            <button class="primary-btn" type="submit">Add Password</button>
+          </form>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h2>Managed Accounts</h2>
+              <span class="pill neutral" id="accountCount">0 accounts</span>
+            </div>
+            <div id="accountList" class="account-list"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
